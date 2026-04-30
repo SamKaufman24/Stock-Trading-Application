@@ -1,62 +1,55 @@
-# Specification Document
+# Trade Wars — Stock Trading Platform
 
-Please fill out this document to reflect your team's project. This is a living document and will need to be updated regularly. You may also remove any section to its own document (e.g. a separate standards and conventions document), however you must keep the header and provide a link to that other document under the header.
+A full-stack stock trading platform that allows users to buy, sell, and track stocks using real-time market data. Built by a 6-person team as part of a software engineering course at UW-Madison.
 
-Also, be sure to check out the Wiki for information on how to maintain your team's requirements.
+## Overview
 
-## TeamName
+Trade Wars simulates a brokerage environment where users can create accounts, browse live stock prices, execute trades, and monitor their portfolio performance. The platform integrates a real-time market data API to reflect current prices and supports a leaderboard ranking users by portfolio value.
 
-Trade Wars - Team 8
-
-### Project Abstract
-
-<!--A one paragraph summary of what the software will do.-->
-
-For this project our team will be creating an app that tracks the stock market and allows users to buy, sell, and otherwise interact with this market. It will include actual stock data scraped (in real time). It will make use of a database to store client/user data, including account names and passwords. 
-
-
-### Customer
-<!--A bri description of the customer for this software, both in general (the population who might eventually use such a system) and specifically for this document (the customer(s) who informed this document). Every project will have a customer from the CS506 instructional staff. Requirements should not be derived simply from discussion among team members. Ideally your customer should not only talk to you about requirements but also be excited later in the semes-->
-
-The customers for this application will be users interested in investing in the stock market. This will include people that are invested in keeping up to date with stock market fluctuations and individuals that invest in certain stocks. 
-
-### Specification
-
-<!--A detailed specification of the system. UML, or other diagrams, such as finite automata, or other appropriate specification formalisms, are encouraged over natural language.-->
-
-<!--Include sections, for example, illustrating the database architecture (with, for example, an ERD).-->
-
-<!--Included below are some sample diagrams, including some example tech stack diagrams.-->
-
-#### Technology Stack
-
-<!-- Here are some sample technology stacks that you can use for inspiration: -->
-
+## Tech Stack
 
 ```mermaid
 flowchart RL
-subgraph Front End
-	A(Javascript: React)
+subgraph Frontend
+    A(JavaScript: React)
 end
-	
-subgraph Back End
-	B(Java: SpringBoot)
+
+subgraph Backend
+    B(Java: Spring Boot)
 end
-	
+
 subgraph Database
-	C[(MySQL)]
+    C[(MySQL)]
 end
 
 A <-->|REST API| B
 B <--> C
 ```
 
-#### Database
+## Features
+
+- User authentication with account creation and login
+- Real-time stock price integration via external market data API
+- Buy and sell stock transactions with portfolio tracking
+- Leaderboard ranking users by current portfolio value
+- Containerized development environment with Docker
+- Automated CI/CD pipeline with linting and build validation
+
+## Project Structure
+
+```
+stock-trading-platform/
+├── frontend/        # React application
+├── backend/         # Java Spring Boot REST API
+├── docker-compose.yml
+├── build.sh         # One-command build script
+├── lint.sh          # Frontend linter
+└── .gitlab-ci.yml   # CI/CD pipeline configuration
+```
+
+## Database Schema
 
 ```mermaid
----
-title: Database ERD for a Stock Brokerage
----
 erDiagram
     User {
         int id PK
@@ -67,151 +60,38 @@ erDiagram
         DateTime lastLoginAt
     }
 ```
-<!-- 
-    User ||--o{ Order : "placed by"
-    <!-- Order ||--o{ OrderItem : "contains"
-    Product ||--o{ OrderItem : "included in"
-    
-    Order {
-        int order_id PK
-        int customer_id FK
-        string order_date
-        string status
-    }
 
-    Product {
-        int product_id PK
-        string name
-        string description
-        decimal price
-    }
-
-    OrderItem {
-        int order_item_id PK
-        int order_id FK
-        int product_id FK
-        int quantity
-    } -->
-
-#### Class Diagram
-
-```mermaid
----
-title: Class Diagram for TradeWar's Program (next- add Account class)
----
-classDiagram
-    class User {
-        - int id PK
-        - String name
-        - String email
-        - String password
-        - DateTime createdAt
-        - DateTime lastLoginAt
-        + ResponseEntity<User> addUser()
-        + ResponseEntity<User> loginUser()
-        + ResponseEntity<List<User>> getAllUsers()
-    }
-```
-<!-- class Dog {
-        + Dog(String name)
-        + void makeSound()
-    }
-    class Cat {
-        + Cat(String name)
-        + void makeSound()
-    }
-    class Bird {
-        + Bird(String name)
-        + void makeSound()
-    }
-    Animal <|-- Dog
-    Animal <|-- Cat
-    Animal <|-- Bird -->
-
-#### Sequence Diagram
+## API Flow
 
 ```mermaid
 sequenceDiagram
+participant React Frontend
+participant Spring Boot
+participant MySQL
 
-participant ReactFrontend
-participant SpringBoot
-participant MySQLDatabase
+React Frontend ->> Spring Boot: POST /api/users/signup
+Spring Boot ->> MySQL: INSERT INTO users
+MySQL -->> Spring Boot: User object
+Spring Boot -->> React Frontend: 201 Created
 
-ReactFrontend ->> SpringBoot: HTTP Request: POST /api/users/signup
-activate SpringBoot
-
-SpringBoot ->> MySQLDatabase: INSERT INTO users (name, email, password)
-activate MySQLDatabase
-
-MySQLDatabase -->> SpringBoot: Returns User Object
-deactivate MySQLDatabase
-
-SpringBoot -->> ReactFrontend: JSON Response (201 Created)
-deactivate SpringBoot
-
-ReactFrontend ->> SpringBoot: HTTP Request: POST /api/users/login
-activate SpringBoot
-
-SpringBoot ->> MySQLDatabase: SELECT * FROM users WHERE email = ?
-activate MySQLDatabase
-
-MySQLDatabase -->> SpringBoot: Returns Auth Token
-deactivate MySQLDatabase
-
-SpringBoot -->> ReactFrontend: JSON Response (200 Success + Auth Token)
-deactivate SpringBoot
+React Frontend ->> Spring Boot: POST /api/users/login
+Spring Boot ->> MySQL: SELECT * FROM users WHERE email = ?
+MySQL -->> Spring Boot: Auth token
+Spring Boot -->> React Frontend: 200 OK + Auth Token
 ```
 
+## Getting Started
 
+Requires Docker and Docker Compose.
 
-
-
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-
-
-#### Flowchart
-
-```mermaid
----
-title: Sample Program Flowchart
----
-graph TD;
-    Start([Start]) --> Input_Data[/Input Data/];
-    Input_Data --> Process_Data[Process Data];
-    Process_Data --> Validate_Data{Validate Data};
-    Validate_Data -->|Valid| Process_Valid_Data[Process Valid Data];
-    Validate_Data -->|Invalid| Error_Message[/Error Message/];
-    Process_Valid_Data --> Analyze_Data[Analyze Data];
-    Analyze_Data --> Generate_Output[Generate Output];
-    Generate_Output --> Display_Output[/Display Output/];
-    Display_Output --> End([End]);
-    Error_Message --> End;
+```bash
+git clone https://github.com/SamKaufman24/Stock-Trading-Application
+cd Stock-Trading-Application
+chmod +x build.sh
+./build.sh
 ```
 
-#### Behavior
-
-```mermaid
----
-title: Sample State Diagram For Coffee Application
----
-stateDiagram
-    [*] --> Ready
-    Ready --> Brewing : Start Brewing
-    Brewing --> Ready : Brew Complete
-    Brewing --> WaterLowError : Water Low
-    WaterLowError --> Ready : Refill Water
-    Brewing --> BeansLowError : Beans Low
-    BeansLowError --> Ready : Refill Beans
-```
-
-
-### Standards & Conventions
-
-<!--This is a link to a seperate coding conventions document / style guide-->
-[Style Guide & Conventions](STYLE.md)
+Once running:
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8080
+- MySQL: localhost:3306
