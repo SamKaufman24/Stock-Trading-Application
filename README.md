@@ -229,3 +229,11 @@ Once running:
 - Frontend: http://localhost:5173
 - Backend: http://localhost:8080
 - MySQL: localhost:3306
+
+## My Contributions
+
+This was a 6-person team project. My work focused on the backend and infrastructure:
+
+- **MySQL database design** — designed the full schema including users, accounts, holdings, transactions, and tournaments with appropriate foreign key relationships
+- **REST API implementation** — implemented the majority of the Spring Boot endpoints across all 6 resource groups, including trade execution, tournament leaderboard with live pricing, and round-robin API key rotation
+- **Docker infrastructure** — wrote the `docker-compose.yml` and related container configuration to containerize the full stack (React, Spring Boot, MySQL) into a single `./build.sh` command
